@@ -1,0 +1,17 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Environment variables and API keys
+.env
+
+# Test cache
+.pytest_cache/
+
+# Local VS Code settings
+.vscode/
+# Uploaded CSV files
+uploads/

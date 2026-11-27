@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PipelineGuard AI | Operations Center</title>
+<style>
+        :root {
+            --bg: #0b1020;
+            --panel: #121a2d;
+            --panel-light: #172239;
+            --border: #26334c;
+            --text: #edf2ff;
+            --muted: #8c9bb6;
+            --blue: #6c8cff;
+            --cyan: #48d9e8;
+            --green: #48d6a0;
+            --orange: #ffbc70;
+            --red: #ff7185;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 238px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            background: #0e1526;
+            border-right: 1px solid var(--border);
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 30px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: white;
+            font-size: 21px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #738dff, #47dce8);
+            box-shadow: 0 5px 24px #647eff30;
+        }
+
+        .brand h1 {
+            font-size: 17px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            color: #687a97;
+            letter-spacing: 1.5px;
+            padding: 16px 12px 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 3px 0;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav-item .icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .nav-item.active {
+            color: #aabaff;
+            background: #718cff1c;
+            border: 1px solid #718cff35;
+        }
+
+        .nav-item:hover {
+            background: #ffffff08;
+            color: white;
+        }
+
+        .nav-count {
+            margin-left: auto;
+            font-size: 10px;
+            color: var(--orange);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 12px;
+        }
+
+        .environment {
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        .environment p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 9px;
+        }
+
+        .env-status {
+            color: var(--cyan);
+            font-size: 12px;
+        }
+
+        .env-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--cyan);
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* Main content */
+
+        main {
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .breadcrumb span {
+            color: var(--cyan);
+        }
+
+        .topbar h2 {
+            font-size: 27px;
+            letter-spacing: -1px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-badge {
+            border: 1px solid #ffbc7045;
+            background: #ffbc7010;
+            color: var(--orange);
+            border-radius: 7px;
+            font-size: 11px;
+            padding: 9px 12px;
+        }
+
+        .primary-button {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .primary-button:hover {
+            background: #849dff;
+        }
+
+        /* Cards */
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .metric-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-icon {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: #718cff18;
+            color: #9eb0ff;
+            font-size: 17px;
+        }
+
+        .metric-value {
+            font-size: 29px;
+            letter-spacing: -1px;
+            font-weight: 650;
+            margin: 17px 0 8px;
+        }
+
+        .metric-footer {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .green {
+            color: var(--green);
+        }
+
+        .orange {
+            color: var(--orange);
+        }
+
+        .red {
+            color: var(--red);
+        }
+
+        /* Dashboard grid */
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 20px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .chart {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-top: 18px;
+        }
+
+        .chart-grid {
+            stroke: #29354c;
+            stroke-dasharray: 4 5;
+            stroke-width: 1;
+        }
+
+        .chart-label {
+            fill: #8291ac;
+            font-size: 10px;
+        }
+
+        /* Pipeline flow */
+
+        .pipeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .pipeline-step {
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: #718cff15;
+            color: #a7b5ff;
+            border-radius: 9px;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-content h4 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .step-content p {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .status {
+            font-size: 10px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .status.good {
+            color: var(--green);
+            background: #48d6a014;
+        }
+
+        .status.warning {
+            color: var(--orange);
+            background: #ffbc7014;
+        }
+
+        .status.bad {
+            color: var(--red);
+            background: #ff718514;
+        }
+
+        /* Incident table */
+
+        .incident-card {
+            margin-bottom: 20px;
+        }
+
+        .table-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .text-button {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 11px;
+            color: #a9b8ff;
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            padding: 12px 10px;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #26334c8c;
+            font-size: 11px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .incident-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .incident-id {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 10px;
+        }
+
+        .ai-link {
+            color: #9eafff;
+            background: transparent;
+            border: none;
+            font-size: 11px;
+        }
+
+        /* AI investigation panel */
+
+        .ai-panel {
+            border-color: #647cff45;
+            background:
+                radial-gradient(ellipse at top right, #718cff17, transparent 55%),
+                var(--panel);
+        }
+
+        .ai-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .ai-icon {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            background: #718cff22;
+            border: 1px solid #718cff48;
+            border-radius: 11px;
+            color: #a5b5ff;
+            font-size: 18px;
+        }
+
+        .ai-message {
+            padding: 15px;
+            background: #0c1425;
+            border: 1px solid #34405a;
+            border-radius: 10px;
+            margin-top: 18px;
+        }
+
+        .ai-message h4 {
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .ai-message p {
+            color: #9eacc4;
+            line-height: 1.7;
+            font-size: 11px;
+        }
+
+        .evidence {
+            margin-top: 13px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #48d6a00c;
+            border: 1px solid #48d6a028;
+        }
+
+        .evidence strong {
+            color: var(--green);
+            font-size: 11px;
+        }
+
+        .evidence p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-top: 7px;
+            font-size: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 10px;
+            padding: 10px 0 3px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            max-width: 330px;
+            background: #172239;
+            border: 1px solid #48d6a060;
+            color: var(--text);
+            padding: 15px 18px;
+            border-radius: 10px;
+            box-shadow: 0 15px 40px #0006;
+            display: none;
+            line-height: 1.6;
+            z-index: 10;
+        }
+
+        @media (max-width: 1100px) {
+            main {
+                padding: 20px;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .section-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .brand {
+                padding-bottom: 10px;
+            }
+
+            .nav-item {
+                display: inline-flex;
+                padding: 9px;
+            }
+
+            main {
+                padding: 18px 12px;
+            }
+
+            .topbar h2 {
+                font-size: 23px;
+            }
+
+            .metrics {
+                gap: 10px;
+            }
+
+            .metric-value {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    
+/* Additional workspace screens */
+.workspace-view { display:none; }
+.workspace-view.active { display:block; }
+.screen-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+.screen-card { margin-bottom:20px; }
+.empty-state { color:var(--muted); padding:22px 10px; text-align:center; }
+.detail-box { margin-top:15px; padding:16px; border:1px solid var(--border); border-radius:10px; background:#0c1425; }
+.detail-box h4 { margin-bottom:8px; font-size:13px; }
+.detail-box p { color:var(--muted); font-size:12px; line-height:1.7; }
+.small-note { color:var(--muted); font-size:11px; line-height:1.6; margin-top:10px; }
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.settings-row { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); font-size:12px; }
+.settings-row:last-child { border-bottom:0; }
+.settings-label { color:var(--muted); }
+.settings-value { color:var(--text); text-align:right; }
+.table-action { padding:6px 9px; border:1px solid var(--border); border-radius:6px; color:#a9b8ff; background:transparent; font-size:11px; }
+.table-action:hover { background:#718cff18; }
+.nav-item[data-view] { cursor:pointer; }
+.nav-item:focus-visible, button:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+@media(max-width:900px){.screen-grid,.settings-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.screen-grid,.settings-grid{grid-template-columns:1fr;}}
+
+
+/* CSV upload workspace */
+.upload-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+.upload-dropzone {
+    border: 1px dashed #52658a;
+    border-radius: 12px;
+    background: #0c1425;
+    padding: 30px 20px;
+    text-align: center;
+}
+.upload-dropzone.is-dragging {
+    border-color: var(--cyan);
+    background: #48d9e80c;
+}
+.upload-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 13px;
+    color: #aabaff;
+    background: #718cff20;
+    font-size: 23px;
+}
+.upload-dropzone h3 { font-size: 14px; margin-bottom: 7px; }
+.upload-dropzone p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.upload-file-name {
+    color: var(--text) !important;
+    font-size: 12px !important;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    margin-top: 14px;
+}
+.upload-file-meta { margin-top: 5px; }
+.upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 17px;
+}
+.upload-secondary-button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #aabaff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.upload-secondary-button:hover { background: #718cff18; }
+.upload-primary-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.upload-guidance-list {
+    display: grid;
+    gap: 13px;
+    margin-top: 18px;
+}
+.upload-guidance-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.upload-guidance-item strong { color: var(--text); display: block; font-size: 12px; margin-bottom: 2px; }
+.upload-guidance-check {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    color: var(--green);
+    background: #48d6a014;
+    border-radius: 7px;
+}
+.upload-message { min-height: 18px; margin-top: 13px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.upload-results { display: none; margin-top: 20px; }
+.upload-results .metrics { margin-top: 18px; }
+.upload-results .metric-value { overflow-wrap: anywhere; }
+.upload-results .filename-value { font-size: 15px; line-height: 1.4; letter-spacing: 0; }
+.hidden-file-input { display: none; }
+@media(max-width:900px) {
+    .upload-layout { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand"><div class="brand-icon">P</div><div><h1>PipelineGuard <span style="color:#91a6ff">AI</span></h1><p>DATA OPERATIONS CENTER</p></div></div>
+        <div class="section-label">Workspace</div>
+        <div class="nav-item active" data-view="overview" role="button" tabindex="0" aria-current="page"><span class="icon">◫</span> Overview</div>
+        <div class="nav-item" data-view="upload" role="button" tabindex="0"><span class="icon">⇧</span> CSV Upload</div>
+        <div class="nav-item" data-view="monitor" role="button" tabindex="0"><span class="icon">⌁</span> Pipeline Monitor</div>
+        <div class="nav-item" data-view="quality" role="button" tabindex="0"><span class="icon">◈</span> Data Quality</div>
+        <div class="nav-item" data-view="incidents" role="button" tabindex="0"><span class="icon">⚠</span> Incidents <span class="nav-count" id="navIncidentCount">--</span></div>
+        <div class="nav-item" data-view="ai" role="button" tabindex="0"><span class="icon">✧</span> AI Investigations</div>
+        <div class="section-label">System</div>
+        <div class="nav-item" data-view="history" role="button" tabindex="0"><span class="icon">▤</span> Run History</div>
+        <div class="nav-item" data-view="settings" role="button" tabindex="0"><span class="icon">⚙</span> Settings</div>
+        <div class="sidebar-bottom"><div class="environment"><p>APPLICATION MODE</p><div class="env-status"><span class="env-dot"></span> Local development</div><p style="margin-top:10px;margin-bottom:0">Local prototype</p></div></div>
+    </aside>
+
+    <main>
+        <!-- OVERVIEW -->
+        <section id="overviewView" class="workspace-view active">
+            <header class="topbar">
+                <div><div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>Overview</span></div><h2>Operations Overview</h2><p>Monitor pipelines, identify failures, investigate causes.</p></div>
+                <div class="top-actions"><span class="demo-badge">● LOCAL PROTOTYPE</span><button class="primary-button" id="scanButton" type="button">↻ &nbsp; Run quality scan</button></div>
+            </header>
+            <section class="metrics">
+                <article class="card"><div class="metric-top"><span class="card-title">Records scanned</span><span class="metric-icon">↗</span></div><div class="metric-value" id="executionCount">--</div><div class="metric-footer">Records in the latest quality scan</div></article>
+                <article class="card"><div class="metric-top"><span class="card-title">Clean records</span><span class="metric-icon" style="color:var(--green)">✓</span></div><div class="metric-value" id="cleanRecordsCount">--</div><div class="metric-footer">Records with no detected issues</div></article>
+                <article class="card"><div class="metric-top"><span class="card-title">Detected issues</span><span class="metric-icon" style="color:var(--orange)">⚠</span></div><div class="metric-value orange" id="incidentCount">--</div><div class="metric-footer">From the latest quality scan</div></article>
+                <article class="card"><div class="metric-top"><span class="card-title">Data quality score</span><span class="metric-icon" style="color:var(--cyan)">◇</span></div><div class="metric-value" id="qualityScore">--<span style="font-size:17px">/100</span></div><div class="metric-footer">Record-level validation score</div></article>
+            </section>
+            <section class="main-grid">
+                <article class="card">
+                    <div class="chart-header"><div><h3 class="card-title">Pipeline execution activity</h3><p class="card-subtitle">Illustrative processing activity over seven days</p></div><span class="demo-badge">ILLUSTRATIVE</span></div>
+                    <div class="chart-legend"><span><span class="legend-dot" style="background:#718cff"></span>Successful</span><span><span class="legend-dot" style="background:#ff7185"></span>Failed</span></div>
+                    <svg class="chart" viewBox="0 0 580 245" role="img" aria-label="Illustrative successful and failed runs chart">
+                        <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#718cff" stop-opacity=".28"/><stop offset="100%" stop-color="#718cff" stop-opacity="0"/></linearGradient></defs>
+                        <line x1="45" y1="30" x2="555" y2="30" class="chart-grid"/><line x1="45" y1="80" x2="555" y2="80" class="chart-grid"/><line x1="45" y1="130" x2="555" y2="130" class="chart-grid"/><line x1="45" y1="180" x2="555" y2="180" class="chart-grid"/>
+                        <text x="5" y="34" class="chart-label">200</text><text x="5" y="84" class="chart-label">150</text><text x="5" y="134" class="chart-label">100</text><text x="12" y="184" class="chart-label">50</text>
+                        <path d="M45 100 L125 83 L205 92 L285 57 L365 70 L445 42 L535 51 L535 180 L45 180 Z" fill="url(#areaFill)"/>
+                        <path d="M45 100 L125 83 L205 92 L285 57 L365 70 L445 42 L535 51" fill="none" stroke="#718cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M45 167 L125 172 L205 158 L285 166 L365 151 L445 164 L535 157" fill="none" stroke="#ff7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="535" cy="51" r="4" fill="#718cff"/><circle cx="535" cy="157" r="4" fill="#ff7185"/>
+                        <text x="45" y="207" class="chart-label">Mon</text><text x="125" y="207" class="chart-label">Tue</text><text x="205" y="207" class="chart-label">Wed</text><text x="285" y="207" class="chart-label">Thu</text><text x="365" y="207" class="chart-label">Fri</text><text x="445" y="207" class="chart-label">Sat</text><text x="535" y="207" class="chart-label">Sun</text>
+                    </svg>
+                    <p class="small-note">Chart values are illustrative and are not calculated from live run history yet.</p>
+                </article>
+                <article class="card"><h3 class="card-title">Pipeline health</h3><p class="card-subtitle">Stages in the sample data-quality workflow</p><div class="pipeline-list">
+                    <div class="pipeline-step"><div class="step-icon">⇣</div><div class="step-content"><h4>Data ingestion</h4><p>Read source records</p></div><span class="status good">READY</span></div>
+                    <div class="pipeline-step"><div class="step-icon">⚙</div><div class="step-content"><h4>Transformation</h4><p>Prepare and process data</p></div><span class="status good">READY</span></div>
+                    <div class="pipeline-step"><div class="step-icon">◇</div><div class="step-content"><h4>Data validation</h4><p>Check records against rules</p></div><span class="status warning">REVIEW</span></div>
+                    <div class="pipeline-step"><div class="step-icon">▤</div><div class="step-content"><h4>Database loading</h4><p>Store scan results</p></div><span class="status good">READY</span></div>
+                </div></article>
+            </section>
+            <section class="card incident-card"><div class="table-heading"><div><h3 class="card-title">Recent incidents</h3><p class="card-subtitle">Issues found by the latest quality scan</p></div><button class="text-button" id="refreshButton" type="button">↻ Refresh view</button></div>
+                <div class="table-wrap"><table><thead><tr><th>INCIDENT</th><th>SEVERITY</th><th>DETECTED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="incidentTableBody"><tr><td colspan="5" class="empty-state">Run a quality scan to load current findings.</td></tr></tbody></table></div>
+            </section>
+            <section class="card ai-panel"><div class="ai-heading"><div class="ai-icon">✧</div><div><h3 class="card-title">Investigation workspace</h3><p class="card-subtitle">Rule-based explanation preview using the latest scan evidence</p></div></div>
+                <div class="ai-message"><h4 id="investigationTitle">Investigation preview</h4><p id="investigationText">Run a scan and select Investigate on an incident to view its evidence.</p></div>
+                <div class="evidence"><strong>✓ Evidence-first design</strong><p>This prototype uses validation results to explain findings. A generative AI model is not connected yet.</p></div>
+            </section>
+            <footer class="footer">PipelineGuard AI · Local prototype · Live quality scan and database-backed history</footer>
+        </section>
+
+        <!-- CSV UPLOAD -->
+        <section id="uploadView" class="workspace-view">
+            <header class="topbar">
+                <div>
+                    <div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>CSV Upload</span></div>
+                    <h2>Upload &amp; Scan Dataset</h2>
+                    <p>Upload a CSV file, run data-quality checks and save the results in PostgreSQL.</p>
+                </div>
+                <span class="demo-badge">MAXIMUM FILE SIZE: 10 MB</span>
+            </header>
+
+            <section class="upload-layout">
+                <article class="card">
+                    <div class="table-heading">
+                        <div>
+                            <h3 class="card-title">Choose a CSV dataset</h3>
+                            <p class="card-subtitle">Select a file from your computer or drag it into the upload area.</p>
+                        </div>
+                    </div>
+                    <div class="upload-dropzone" id="csvDropZone">
+                        <div class="upload-icon">⇧</div>
+                        <h3>Drop your CSV file here</h3>
+                        <p>Accepted format: .csv. Maximum size: 10 MB.</p>
+                        <p class="upload-file-name" id="csvSelectedFileName">No file selected</p>
+                        <p class="upload-file-meta" id="csvSelectedFileMeta">Choose a dataset to begin.</p>
+                        <div class="upload-actions">
+                            <button class="upload-secondary-button" id="selectCsvButton" type="button">Browse files</button>
+                            <button class="primary-button upload-primary-button" id="uploadCsvButton" type="button" disabled>Upload &amp; scan</button>
+                            <button class="upload-secondary-button" id="resetCsvUploadButton" type="button">Reset</button>
+                        </div>
+                        <input class="hidden-file-input" id="csvFileInput" type="file" accept=".csv,text/csv">
+                    </div>
+                    <p class="upload-message" id="csvUploadMessage" role="status" aria-live="polite">Your file is sent to the local PipelineGuard API for validation.</p>
+                </article>
+
+                <article class="card">
+                    <h3 class="card-title">What happens during a scan?</h3>
+                    <p class="card-subtitle">PipelineGuard processes the uploaded dataset and stores its report.</p>
+                    <div class="upload-guidance-list">
+                        <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>File validation</strong>Checks the CSV file type and upload size.</div></div>
+                        <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>Dynamic data checks</strong>Checks missing values and duplicate records across dataset columns.</div></div>
+                        <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>Dataset-specific checks</strong>Applies order validation rules when the required order columns are present.</div></div>
+                        <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>PostgreSQL storage</strong>Saves the scan run and its detected issues for historical review.</div></div>
+                    </div>
+                    <p class="small-note">Only upload CSV files you are permitted to process. The current upload endpoint accepts files up to 10 MB.</p>
+                </article>
+            </section>
+
+            <section class="card upload-results" id="csvUploadResultsPanel">
+                <div class="table-heading">
+                    <div>
+                        <h3 class="card-title">Upload scan results</h3>
+                        <p class="card-subtitle" id="csvUploadResultSummary">The scan report will appear here after upload.</p>
+                    </div>
+                    <span class="status good" id="csvUploadResultStatus">COMPLETED</span>
+                </div>
+                <section class="metrics">
+                    <article class="card"><div class="card-title">Uploaded file</div><div class="metric-value filename-value" id="csvResultFilename">—</div><div class="metric-footer" id="csvResultFileSize">File size</div></article>
+                    <article class="card"><div class="card-title">Records scanned</div><div class="metric-value" id="csvResultRecords">—</div><div class="metric-footer">Data rows, excluding the header</div></article>
+                    <article class="card"><div class="card-title">Detected issues</div><div class="metric-value orange" id="csvResultIssues">—</div><div class="metric-footer">Findings from this upload</div></article>
+                    <article class="card"><div class="card-title">Saved run ID</div><div class="metric-value" id="csvResultRunId">—</div><div class="metric-footer">PostgreSQL execution record</div></article>
+                </section>
+                <div class="table-heading" style="margin-top:22px;">
+                    <div>
+                        <h3 class="card-title">Detected data-quality issues</h3>
+                        <p class="card-subtitle">Each finding includes its CSV row and affected column when available.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>CSV ROW</th><th>ISSUE TYPE</th><th>COLUMN</th><th>DETAILS</th></tr></thead>
+                        <tbody id="csvUploadIssuesTableBody"><tr><td colspan="4" class="empty-state">Upload a CSV file to view scan findings.</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <!-- PIPELINE MONITOR -->
+        <section id="monitorView" class="workspace-view">
+            <header class="topbar"><div><div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>Pipeline Monitor</span></div><h2>Pipeline Monitor</h2><p>Monitor recent pipeline executions recorded in PostgreSQL.</p></div><button class="primary-button" id="monitorRefreshButton" type="button">↻ Refresh monitor</button></header>
+            <section class="metrics">
+                <article class="card"><div class="card-title">Recent executions</div><div class="metric-value" id="monitorTotalRuns">--</div><div class="metric-footer">Runs returned by history API</div></article>
+                <article class="card"><div class="card-title">Completed runs</div><div class="metric-value green" id="monitorCompletedRuns">--</div><div class="metric-footer">Within the recent results</div></article>
+                <article class="card"><div class="card-title">Failed runs</div><div class="metric-value red" id="monitorFailedRuns">--</div><div class="metric-footer">Within the recent results</div></article>
+                <article class="card"><div class="card-title">Latest run ID</div><div class="metric-value" id="monitorLatestRun">--</div><div class="metric-footer">Most recent execution</div></article>
+            </section>
+            <section class="card"><div class="table-heading"><div><h3 class="card-title">Pipeline activity</h3><p class="card-subtitle">Recent execution records retrieved from PostgreSQL.</p></div></div><div class="table-wrap"><table><thead><tr><th>RUN ID</th><th>PIPELINE</th><th>SOURCE</th><th>RECORDS</th><th>ISSUES</th><th>STATUS</th><th>STARTED AT</th></tr></thead><tbody id="monitorTableBody"><tr><td colspan="7" class="empty-state">Open Pipeline Monitor to load records.</td></tr></tbody></table></div></section>
+        </section>
+
+        <!-- DATA QUALITY -->
+        <section id="qualityView" class="workspace-view">
+            <header class="topbar"><div><div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>Data Quality</span></div><h2>Data Quality</h2><p>Review validation rules and issues in the current CSV dataset.</p></div><button class="primary-button" id="qualityRefreshButton" type="button">↻ Refresh quality</button></header>
+            <section class="metrics">
+                <article class="card"><div class="card-title">Records checked</div><div class="metric-value" id="qualityTotalRecords">--</div><div class="metric-footer">Current source file</div></article>
+                <article class="card"><div class="card-title">Detected issues</div><div class="metric-value orange" id="qualityTotalIssues">--</div><div class="metric-footer">Current validation findings</div></article>
+                <article class="card"><div class="card-title">Clean records</div><div class="metric-value green" id="qualityCleanRecords">--</div><div class="metric-footer">No detected issue in these rows</div></article>
+                <article class="card"><div class="card-title">Quality score</div><div class="metric-value" id="qualityPageScore">--</div><div class="metric-footer">Clean records divided by total records</div></article>
+            </section>
+            <section class="card"><div class="table-heading"><div><h3 class="card-title">Validation findings</h3><p class="card-subtitle">Results from GET /quality. Viewing this page does not create a new saved run.</p></div></div><div class="table-wrap"><table><thead><tr><th>CSV ROW</th><th>ISSUE TYPE</th><th>ORDER ID</th><th>SEVERITY</th></tr></thead><tbody id="qualityTableBody"><tr><td colspan="4" class="empty-state">Loading validation results...</td></tr></tbody></table></div></section>
+        </section>
+
+        <!-- INCIDENTS -->
+        <section id="incidentsView" class="workspace-view">
+            <header class="topbar"><div><div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>Incidents</span></div><h2>Incident Center</h2><p>Review the data-quality issues detected in the source dataset.</p></div><button class="primary-button" id="incidentsRefreshButton" type="button">↻ Refresh incidents</button></header>
+            <section class="screen-grid">
+                <article class="card"><div class="card-title">Open findings</div><div class="metric-value orange" id="openIncidentCount">--</div><div class="metric-footer">Current validation issues</div></article>
+                <article class="card"><div class="card-title">High severity</div><div class="metric-value red" id="highIncidentCount">--</div><div class="metric-footer">Duplicate or negative amount rules</div></article>
+                <article class="card"><div class="card-title">Medium severity</div><div class="metric-value" id="mediumIncidentCount">--</div><div class="metric-footer">Other validation findings</div></article>
+            </section>
+            <section class="card"><div class="table-heading"><div><h3 class="card-title">Detected incidents</h3><p class="card-subtitle">Incidents are derived from the current CSV quality report.</p></div></div><div class="table-wrap"><table><thead><tr><th>INCIDENT</th><th>ISSUE TYPE</th><th>SEVERITY</th><th>CSV ROW</th><th>ORDER ID</th><th>ACTION</th></tr></thead><tbody id="incidentsTableBody"><tr><td colspan="6" class="empty-state">Loading incidents...</td></tr></tbody></table></div></section>
+        </section>
+
+        <!-- AI INVESTIGATIONS -->
+        <section id="aiView" class="workspace-view">
+            <header class="topbar"><div><div class="breadcrumb">Workspace &nbsp;/&nbsp; <span>AI Investigations</span></div><h2>Investigation Workspace</h2><p>Inspect the evidence behind each validation finding.</p></div><button class="primary-button" id="aiRefreshButton" type="button">↻ Refresh findings</button></header>
+            <section class="card ai-panel"><div class="ai-heading"><div class="ai-icon">✧</div><div><h3 class="card-title">Evidence-based explanations</h3><p class="card-subtitle">Rule-based prototype. A generative AI model is not connected yet.</p></div></div><div class="detail-box"><h4 id="aiDetailTitle">Select a finding</h4><p id="aiDetailText">Choose Investigate on one of the findings below. The explanation will use the issue type, CSV row and order ID returned by the validator.</p></div></section>
+            <section class="card screen-card"><div class="table-heading"><div><h3 class="card-title">Available findings</h3><p class="card-subtitle">Select a finding to view its evidence and suggested correction.</p></div></div><div class="table-wrap"><table><thead><tr><th>ISSUE TYPE</th><th>CSV ROW</th><th>ORDER ID</th><th>ACTION</th></tr></thead><tbody id="aiIssuesTableBody"><tr><td colspan="4" class="empty-state">Loading findings...</td></tr></tbody></table></div></section>
+        </section>
+
+        <!-- RUN HISTORY -->
+        <section id="historyView" class="workspace-view">
+            <header class="topbar">
+                <div>
+                    <div class="breadcrumb">System &nbsp;/&nbsp; <span>Run History</span></div>
+                    <h2>Pipeline Execution History</h2>
+                    <p>Review previous quality scans saved in PostgreSQL.</p>
+                </div>
+                <button class="primary-button" id="historyRefreshButton" type="button">
+                    ↻ Refresh history
+                </button>
+            </header>
+
+            <section class="card screen-card">
+                <div class="table-heading">
+                    <div>
+                        <h3 class="card-title">Saved pipeline runs</h3>
+                        <p class="card-subtitle" id="historySummary">Loading saved executions...</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUN ID</th>
+                                <th>PIPELINE</th>
+                                <th>SOURCE FILE</th>
+                                <th>RECORDS</th>
+                                <th>ISSUES</th>
+                                <th>STATUS</th>
+                                <th>STARTED AT</th>
+                                <th>COMPLETED AT</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="runHistoryTableBody">
+                            <tr>
+                                <td colspan="9" class="empty-state">Loading history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Historical issue details stay inside the Run History view -->
+            <section class="card screen-card"
+                     id="runIssuesPanel"
+                     style="display: none; margin-top: 18px;">
+                <div class="table-heading">
+                    <div>
+                        <h3 class="card-title">Historical Issue Investigation</h3>
+                        <p class="card-subtitle" id="selectedRunSummary">
+                            Select a pipeline run to inspect its issues.
+                        </p>
+                    </div>
+                    <button class="text-button"
+                            id="closeRunIssuesButton"
+                            type="button">
+                        ✕ Close
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ISSUE ID</th>
+                                <th>CSV ROW</th>
+                                <th>ISSUE TYPE</th>
+                                <th>ORDER ID</th>
+                                <th>COLUMN</th>
+                                <th>ISSUE DETAILS</th>
+                                <th>DETECTED AT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historicalIssuesTableBody">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    Select View Issues to load historical findings.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settingsView" class="workspace-view">
+            <header class="topbar"><div><div class="breadcrumb">System &nbsp;/&nbsp; <span>Settings</span></div><h2>System Settings</h2><p>Check application and database connectivity.</p></div><button class="primary-button" id="settingsRefreshButton" type="button">↻ Check connections</button></header>
+            <div class="settings-grid">
+                <section class="card"><h3 class="card-title">Application</h3><div class="settings-row"><span class="settings-label">Project</span><span class="settings-value">PipelineGuard AI</span></div><div class="settings-row"><span class="settings-label">Mode</span><span class="settings-value">Local development</span></div><div class="settings-row"><span class="settings-label">Backend endpoint</span><span class="settings-value">/health</span></div><div class="settings-row"><span class="settings-label">Backend status</span><span class="settings-value" id="backendConnectionStatus">Not checked</span></div></section>
+                <section class="card"><h3 class="card-title">Database</h3><div class="settings-row"><span class="settings-label">Database</span><span class="settings-value">PostgreSQL</span></div><div class="settings-row"><span class="settings-label">History endpoint</span><span class="settings-value">/history</span></div><div class="settings-row"><span class="settings-label">Database status</span><span class="settings-value" id="databaseConnectionStatus">Not checked</span></div><div class="settings-row"><span class="settings-label">History records returned</span><span class="settings-value" id="settingsHistoryCount">—</span></div></section>
+            </div>
+            <p class="small-note">Connection status is checked by calling the backend health endpoint and reading pipeline history. Database credentials remain in your local .env file and are not displayed here.</p>
+        </section>
+    </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const toast = document.getElementById("toast");
+    let latestIssues = [];
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.style.display = "block";
+        window.setTimeout(() => { toast.style.display = "none"; }, 3500);
+    }
+
+    async function fetchJson(url, options = {}) {
+        const response = await fetch(url, options);
+        let data;
+        try { data = await response.json(); }
+        catch { throw new Error(`The server returned an unreadable response for ${url}.`); }
+        if (!response.ok) {
+            const detail = data && data.detail ? data.detail : `HTTP ${response.status}`;
+            throw new Error(`${url}: ${detail}`);
+        }
+        return data;
+    }
+
+    function makeCell(value) {
+        const cell = document.createElement("td");
+        cell.textContent = value === null || value === undefined || value === "" ? "—" : String(value);
+        return cell;
+    }
+
+    function makeStatus(text, kind) {
+        const badge = document.createElement("span");
+        badge.className = `status ${kind}`;
+        badge.textContent = text;
+        return badge;
+    }
+
+    function severityFor(issueName) {
+        const name = String(issueName || "").toLowerCase();
+        return name.includes("duplicate") || name.includes("negative")
+            ? { label: "HIGH", style: "bad" }
+            : { label: "MEDIUM", style: "warning" };
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+    }
+
+    function showEmptyRow(tableBody, message, columns) {
+        tableBody.replaceChildren();
+        const row = document.createElement("tr");
+        const cell = makeCell(message);
+        cell.colSpan = columns;
+        cell.className = "empty-state";
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+    }
+
+    function normalizeIssues(report) {
+        const issues = Array.isArray(report?.issues) ? report.issues : [];
+        latestIssues = issues;
+        const total = Number(report?.total_records) || 0;
+        const issueCount = Number(report?.total_issues ?? issues.length) || 0;
+        const affectedRows = new Set(issues.map(issue => issue.row)).size;
+        const clean = Math.max(0, total - affectedRows);
+        const score = total === 0 ? 100 : Math.round((clean / total) * 100);
+        return { issues, total, issueCount, clean, score };
+    }
+
+    function renderOverviewIncidents(issues) {
+        const body = document.getElementById("incidentTableBody");
+        body.replaceChildren();
+        if (!issues.length) return showEmptyRow(body, "No quality issues detected in this scan.", 5);
+        issues.forEach((issue, index) => {
+            const row = document.createElement("tr");
+            const incident = document.createElement("td");
+            const title = document.createElement("div");
+            title.className = "incident-name";
+            title.textContent = issue.issue || "Data quality issue";
+            const sub = document.createElement("div");
+            sub.className = "incident-id";
+            sub.textContent = `DQ-${String(index + 1).padStart(3, "0")} · Order ${issue.order_id ?? "N/A"}`;
+            incident.append(title, sub);
+            row.appendChild(incident);
+            const severity = severityFor(issue.issue);
+            const severityCell = document.createElement("td");
+            severityCell.appendChild(makeStatus(severity.label, severity.style));
+            row.appendChild(severityCell);
+            row.appendChild(makeCell(`CSV row ${issue.row}`));
+            const statusCell = document.createElement("td");
+            statusCell.appendChild(makeStatus("OPEN", "warning"));
+            row.appendChild(statusCell);
+            const actionCell = document.createElement("td");
+            const button = document.createElement("button");
+            button.className = "table-action";
+            button.type = "button";
+            button.dataset.investigateIndex = String(index);
+            button.textContent = "Investigate";
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+            body.appendChild(row);
+        });
+    }
+
+    function updateOverview(report) {
+        const result = normalizeIssues(report);
+        document.getElementById("executionCount").textContent = result.total;
+        document.getElementById("cleanRecordsCount").textContent = result.clean;
+        document.getElementById("navIncidentCount").textContent = result.issueCount;
+        document.getElementById("incidentCount").textContent = result.issueCount;
+        const scoreElement = document.getElementById("qualityScore");
+        scoreElement.replaceChildren(document.createTextNode(String(result.score)));
+        const suffix = document.createElement("span");
+        suffix.style.fontSize = "17px";
+        suffix.textContent = "/100";
+        scoreElement.appendChild(suffix);
+        renderOverviewIncidents(result.issues);
+        const findings = result.issues.length
+            ? result.issues.map(issue => `Row ${issue.row}: ${issue.issue} (Order: ${issue.order_id ?? "N/A"})`).join(" · ")
+            : "No issues were detected by the current validation rules.";
+        document.getElementById("investigationTitle").textContent = "Data Quality Scan Results";
+        document.getElementById("investigationText").textContent = `Scanned ${result.total} records and found ${result.issueCount} issues. ${findings}`;
+        return result;
+    }
+
+    async function runQualityScan() {
+        const button = document.getElementById("scanButton");
+        button.disabled = true;
+        button.textContent = "Scanning...";
+        try {
+            const report = await fetchJson("/scan", { method: "POST" });
+            const result = updateOverview(report);
+            showToast(`Scan ${report.run_id ? `#${report.run_id} ` : ""}complete: ${result.total} records, ${result.issueCount} issues.`);
+        } catch (error) {
+            console.error("Quality scan error:", error);
+            showToast(`Quality scan failed: ${error.message}`);
+            document.getElementById("investigationTitle").textContent = "Scan failed";
+            document.getElementById("investigationText").textContent = error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = "↻  Run quality scan";
+        }
+    }
+
+    async function getQualityReport() {
+        const report = await fetchJson("/quality");
+        const result = normalizeIssues(report);
+        document.getElementById("navIncidentCount").textContent = result.issueCount;
+        return result;
+    }
+
+    async function loadDataQuality() {
+        const body = document.getElementById("qualityTableBody");
+        showEmptyRow(body, "Loading validation findings...", 4);
+        try {
+            const result = await getQualityReport();
+            document.getElementById("qualityTotalRecords").textContent = result.total;
+            document.getElementById("qualityTotalIssues").textContent = result.issueCount;
+            document.getElementById("qualityCleanRecords").textContent = result.clean;
+            document.getElementById("qualityPageScore").textContent = `${result.score}/100`;
+            body.replaceChildren();
+            if (!result.issues.length) return showEmptyRow(body, "No validation issues found.", 4);
+            result.issues.forEach(issue => {
+                const row = document.createElement("tr");
+                row.appendChild(makeCell(issue.row));
+                row.appendChild(makeCell(issue.issue));
+                row.appendChild(makeCell(issue.order_id));
+                const severity = severityFor(issue.issue);
+                const cell = document.createElement("td");
+                cell.appendChild(makeStatus(severity.label, severity.style));
+                row.appendChild(cell);
+                body.appendChild(row);
+            });
+        } catch (error) {
+            console.error("Data quality load error:", error);
+            showEmptyRow(body, `Could not load quality results: ${error.message}`, 4);
+            showToast("Data Quality could not load. Check the backend.");
+        }
+    }
+
+    async function loadIncidents() {
+        const body = document.getElementById("incidentsTableBody");
+        showEmptyRow(body, "Loading incidents...", 6);
+        try {
+            const result = await getQualityReport();
+            let high = 0;
+            result.issues.forEach(issue => { if (severityFor(issue.issue).label === "HIGH") high += 1; });
+            document.getElementById("openIncidentCount").textContent = result.issueCount;
+            document.getElementById("highIncidentCount").textContent = high;
+            document.getElementById("mediumIncidentCount").textContent = result.issueCount - high;
+            body.replaceChildren();
+            if (!result.issues.length) return showEmptyRow(body, "No current incidents found.", 6);
+            result.issues.forEach((issue, index) => {
+                const row = document.createElement("tr");
+                row.appendChild(makeCell(`DQ-${String(index + 1).padStart(3, "0")}`));
+                row.appendChild(makeCell(issue.issue));
+                const severity = severityFor(issue.issue);
+                const severityCell = document.createElement("td");
+                severityCell.appendChild(makeStatus(severity.label, severity.style));
+                row.appendChild(severityCell);
+                row.appendChild(makeCell(issue.row));
+                row.appendChild(makeCell(issue.order_id));
+                const actionCell = document.createElement("td");
+                const button = document.createElement("button");
+                button.className = "table-action";
+                button.type = "button";
+                button.dataset.incidentIndex = String(index);
+                button.textContent = "Investigate";
+                actionCell.appendChild(button);
+                row.appendChild(actionCell);
+                body.appendChild(row);
+            });
+        } catch (error) {
+            console.error("Incident load error:", error);
+            showEmptyRow(body, `Could not load incidents: ${error.message}`, 6);
+            showToast("Incidents could not load. Check the backend.");
+        }
+    }
+
+    function explanationFor(issue) {
+        const name = String(issue.issue || "").toLowerCase();
+        if (name.includes("missing customer")) {
+            return "Why it matters: this order has no customer identifier, so it cannot be reliably linked to a customer. Evidence: the validator found an empty customer_id at CSV row " + issue.row + ". Suggested correction: confirm the source order and populate the correct customer ID. Do not guess the customer ID.";
+        }
+        if (name.includes("duplicate")) {
+            return "Why it matters: more than one record uses the same order ID, which can cause an order to be counted twice. Evidence: duplicate order ID " + (issue.order_id || "N/A") + " was found at CSV row " + issue.row + ". Suggested correction: verify the source records and keep the authoritative order record.";
+        }
+        if (name.includes("negative")) {
+            return "Why it matters: an order amount below zero violates the current validation rule. Evidence: order " + (issue.order_id || "N/A") + " at CSV row " + issue.row + " has a negative amount. Suggested correction: compare the value with the original transaction and correct it at the source.";
+        }
+        if (name.includes("status")) {
+            return "Why it matters: the status value is outside the allowed set PAID, PENDING and CANCELLED. Evidence: order " + (issue.order_id || "N/A") + " at CSV row " + issue.row + " has an unrecognized status. Suggested correction: confirm the intended state and map it to an approved status.";
+        }
+        return "Evidence: " + issue.issue + " was detected at CSV row " + issue.row + ". Suggested correction: inspect the source record and validate the corrected value against the business rule.";
+    }
+
+    function showAiExplanation(index) {
+        const issue = latestIssues[index];
+        if (!issue) {
+            showToast("Refresh the findings and select an issue again.");
+            return;
+        }
+        document.getElementById("aiDetailTitle").textContent = issue.issue;
+        document.getElementById("aiDetailText").textContent = explanationFor(issue);
+        switchWorkspaceView("ai");
+    }
+
+    async function loadAiInvestigations() {
+        const body = document.getElementById("aiIssuesTableBody");
+        showEmptyRow(body, "Loading findings...", 4);
+        try {
+            const result = await getQualityReport();
+            body.replaceChildren();
+            if (!result.issues.length) return showEmptyRow(body, "No findings are available to investigate.", 4);
+            result.issues.forEach((issue, index) => {
+                const row = document.createElement("tr");
+                row.appendChild(makeCell(issue.issue));
+                row.appendChild(makeCell(issue.row));
+                row.appendChild(makeCell(issue.order_id));
+                const actionCell = document.createElement("td");
+                const button = document.createElement("button");
+                button.className = "table-action";
+                button.type = "button";
+                button.dataset.aiIndex = String(index);
+                button.textContent = "Explain finding";
+                actionCell.appendChild(button);
+                row.appendChild(actionCell);
+                body.appendChild(row);
+            });
+            document.getElementById("aiDetailTitle").textContent = "Select a finding";
+            document.getElementById("aiDetailText").textContent = "These explanations are generated from fixed validation rules and the returned evidence. A generative AI model is not connected yet.";
+        } catch (error) {
+            console.error("AI investigation load error:", error);
+            showEmptyRow(body, `Could not load findings: ${error.message}`, 4);
+        }
+    }
+function renderRunRows(runs, tableBody, columns, monitorMode = false) {
+
+    tableBody.replaceChildren();
+
+    if (!Array.isArray(runs) || runs.length === 0) {
+        return showEmptyRow(
+            tableBody,
+            "No pipeline executions were found.",
+            columns
+        );
+    }
+
+    runs.forEach(run => {
+
+        const row = document.createElement("tr");
+
+        row.appendChild(makeCell(run.run_id));
+        row.appendChild(makeCell(run.pipeline_name));
+        row.appendChild(makeCell(run.source_file));
+        row.appendChild(makeCell(run.total_records));
+        row.appendChild(makeCell(run.issue_count));
+
+        const status = String(run.status || "unknown").toUpperCase();
+
+        const kind = status === "COMPLETED"
+            ? "good"
+            : status === "FAILED"
+                ? "bad"
+                : "warning";
+
+        const statusCell = document.createElement("td");
+
+        statusCell.appendChild(makeStatus(status, kind));
+
+        row.appendChild(statusCell);
+        row.appendChild(makeCell(formatDate(run.started_at)));
+
+        if (!monitorMode) {
+
+            row.appendChild(makeCell(formatDate(run.completed_at)));
+
+            const actionCell = document.createElement("td");
+
+            const button = document.createElement("button");
+
+            button.className = "table-action";
+            button.type = "button";
+            button.dataset.runId = String(run.run_id);
+            button.textContent = "View Issues";
+
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+        }
+
+        tableBody.appendChild(row);
+
+    });
+}
+// Retrieve pipeline executions from the backend
+async function getPipelineRuns() {
+
+    const data = await fetchJson("/history");
+
+    if (!Array.isArray(data.runs)) {
+        throw new Error(
+            "The history response does not contain a runs array."
+        );
+    }
+
+    return data;
+}
+    async function loadPipelineMonitor() {
+        const body = document.getElementById("monitorTableBody");
+        const button = document.getElementById("monitorRefreshButton");
+        button.disabled = true;
+        button.textContent = "Loading...";
+        try {
+            const data = await getPipelineRuns();
+            const runs = data.runs;
+            const completed = runs.filter(run => String(run.status).toLowerCase() === "completed").length;
+            const failed = runs.filter(run => String(run.status).toLowerCase() === "failed").length;
+            document.getElementById("monitorTotalRuns").textContent = runs.length;
+            document.getElementById("monitorCompletedRuns").textContent = completed;
+            document.getElementById("monitorFailedRuns").textContent = failed;
+            document.getElementById("monitorLatestRun").textContent = runs.length ? runs[0].run_id : "—";
+            renderRunRows(runs, body, 7, true);
+        } catch (error) {
+            console.error("Pipeline monitor error:", error);
+            showEmptyRow(body, `Could not load pipeline runs: ${error.message}`, 7);
+            showToast("Pipeline Monitor could not load.");
+        } finally {
+            button.disabled = false;
+            button.textContent = "↻ Refresh monitor";
+        }
+    }
+
+    async function loadPipelineHistory() {
+        const body = document.getElementById("runHistoryTableBody");
+        const summary = document.getElementById("historySummary");
+        const button = document.getElementById("historyRefreshButton");
+        button.disabled = true;
+        button.textContent = "Loading...";
+        try {
+            const data = await getPipelineRuns();
+            renderRunRows(data.runs, body, 9, false);
+            summary.textContent = `Showing ${data.runs.length} recent saved pipeline executions.`;
+        } catch (error) {
+            console.error("Pipeline history error:", error);
+            showEmptyRow(body, `Could not load pipeline history: ${error.message}`, 9);
+            summary.textContent = "History could not be retrieved.";
+            showToast("Run History could not load.");
+        } finally {
+            button.disabled = false;
+            button.textContent = "↻ Refresh history";
+        }
+    }
+    /* Load issues for a selected historical run */
+
+async function loadHistoricalRunIssues(runId) {
+
+    const panel = document.getElementById("runIssuesPanel");
+    const tableBody = document.getElementById("historicalIssuesTableBody");
+    const summary = document.getElementById("selectedRunSummary");
+
+    panel.style.display = "block";
+
+    summary.textContent = `Loading issues for Run ID ${runId}...`;
+
+    showEmptyRow(
+        tableBody,
+        "Retrieving historical issues...",
+        7
+    );
+
+    panel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    try {
+
+        const data = await fetchJson(
+            `/history/${encodeURIComponent(runId)}/issues`
+        );
+
+        const issues = Array.isArray(data.issues)
+            ? data.issues
+            : [];
+
+        summary.textContent =
+            `Run ID ${data.run_id} contains ${data.total_issues} detected issues.`;
+
+        tableBody.replaceChildren();
+
+        if (issues.length === 0) {
+            return showEmptyRow(
+                tableBody,
+                "No issues were found for this pipeline run.",
+                7
+            );
+        }
+
+        issues.forEach(issue => {
+
+            const row = document.createElement("tr");
+
+            row.appendChild(makeCell(issue.issue_id));
+            row.appendChild(makeCell(issue.source_row));
+            row.appendChild(makeCell(issue.issue_type));
+            row.appendChild(makeCell(issue.order_id));
+            row.appendChild(makeCell(issue.column_name));
+            row.appendChild(makeCell(issue.issue_details));
+            row.appendChild(makeCell(formatDate(issue.detected_at)));
+
+            tableBody.appendChild(row);
+
+        });
+
+        showToast(`Loaded ${issues.length} issues from Run ID ${runId}.`);
+
+    } catch (error) {
+
+        console.error("Historical investigation error:", error);
+
+        summary.textContent =
+            `Could not retrieve issues for Run ID ${runId}.`;
+
+        showEmptyRow(
+            tableBody,
+            error.message,
+            7
+        );
+
+        showToast("Historical investigation failed.");
+
+    }
+}
+
+    async function loadSettings() {
+        const backendStatus = document.getElementById("backendConnectionStatus");
+        const databaseStatus = document.getElementById("databaseConnectionStatus");
+        const historyCount = document.getElementById("settingsHistoryCount");
+        backendStatus.textContent = "Checking...";
+        databaseStatus.textContent = "Checking...";
+        historyCount.textContent = "—";
+        try {
+            const health = await fetchJson("/health");
+            backendStatus.textContent = health.status === "healthy" ? "Connected" : String(health.status || "Unknown");
+            backendStatus.style.color = health.status === "healthy" ? "var(--green)" : "var(--orange)";
+        } catch (error) {
+            backendStatus.textContent = "Unavailable";
+            backendStatus.style.color = "var(--red)";
+        }
+        try {
+            const history = await getPipelineRuns();
+            databaseStatus.textContent = "Connected";
+            databaseStatus.style.color = "var(--green)";
+            historyCount.textContent = history.runs.length;
+        } catch (error) {
+            databaseStatus.textContent = "Unavailable";
+            databaseStatus.style.color = "var(--red)";
+            historyCount.textContent = "—";
+        }
+    }
+
+    // CSV upload and scan workflow
+    const MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024;
+    let selectedCsvFile = null;
+
+    function formatFileSize(bytes) {
+        if (!Number.isFinite(Number(bytes))) return "Unknown size";
+        const size = Number(bytes);
+        if (size < 1024) return `${size} B`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+        return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function setCsvUploadMessage(message, kind = "info") {
+        const element = document.getElementById("csvUploadMessage");
+        element.textContent = message;
+        element.style.color = kind === "error"
+            ? "var(--red)"
+            : kind === "success"
+                ? "var(--green)"
+                : "var(--muted)";
+    }
+
+    function handleCsvFileSelection(file) {
+        const uploadButton = document.getElementById("uploadCsvButton");
+        const nameElement = document.getElementById("csvSelectedFileName");
+        const metaElement = document.getElementById("csvSelectedFileMeta");
+
+        selectedCsvFile = file || null;
+        uploadButton.disabled = true;
+
+        if (!selectedCsvFile) {
+            nameElement.textContent = "No file selected";
+            metaElement.textContent = "Choose a dataset to begin.";
+            setCsvUploadMessage("Your file is sent to the local PipelineGuard API for validation.");
+            return;
+        }
+
+        nameElement.textContent = selectedCsvFile.name;
+        metaElement.textContent = `${formatFileSize(selectedCsvFile.size)} · ${selectedCsvFile.type || "CSV file"}`;
+
+        if (!selectedCsvFile.name.toLowerCase().endsWith(".csv")) {
+            setCsvUploadMessage("Please select a file with the .csv extension.", "error");
+            return;
+        }
+        if (selectedCsvFile.size > MAX_CSV_UPLOAD_BYTES) {
+            setCsvUploadMessage("The selected file exceeds the 10 MB upload limit.", "error");
+            return;
+        }
+        if (selectedCsvFile.size === 0) {
+            setCsvUploadMessage("The selected file is empty. Choose a CSV file with content.", "error");
+            return;
+        }
+
+        uploadButton.disabled = false;
+        setCsvUploadMessage("File ready. Select Upload & scan to start the quality checks.", "success");
+    }
+
+    function renderCsvUploadReport(report) {
+        const issues = Array.isArray(report.issues) ? report.issues : [];
+        const body = document.getElementById("csvUploadIssuesTableBody");
+        const panel = document.getElementById("csvUploadResultsPanel");
+
+        document.getElementById("csvResultFilename").textContent = report.filename || selectedCsvFile?.name || "—";
+        document.getElementById("csvResultFileSize").textContent = formatFileSize(report.file_size_bytes);
+        document.getElementById("csvResultRecords").textContent = Number(report.total_records) || 0;
+        document.getElementById("csvResultIssues").textContent = Number(report.total_issues ?? issues.length) || 0;
+        document.getElementById("csvResultRunId").textContent = report.run_id ?? "—";
+        document.getElementById("csvUploadResultSummary").textContent =
+            `Scanned ${Number(report.total_records) || 0} records and detected ${Number(report.total_issues ?? issues.length) || 0} issues.`;
+
+        body.replaceChildren();
+        if (!issues.length) {
+            showEmptyRow(body, "No data-quality issues were detected in this dataset.", 4);
+        } else {
+            issues.forEach(issue => {
+                const row = document.createElement("tr");
+                row.appendChild(makeCell(issue.row));
+                row.appendChild(makeCell(issue.issue));
+                row.appendChild(makeCell(issue.column_name));
+                row.appendChild(makeCell(issue.details ?? issue.issue_details ?? issue.order_id));
+                body.appendChild(row);
+            });
+        }
+
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function uploadCsvDataset() {
+        const uploadButton = document.getElementById("uploadCsvButton");
+        if (!selectedCsvFile) {
+            setCsvUploadMessage("Choose a CSV file before uploading.", "error");
+            return;
+        }
+
+        if (!selectedCsvFile.name.toLowerCase().endsWith(".csv") || selectedCsvFile.size > MAX_CSV_UPLOAD_BYTES || selectedCsvFile.size === 0) {
+            handleCsvFileSelection(selectedCsvFile);
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", selectedCsvFile);
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Uploading...";
+        setCsvUploadMessage("Uploading the CSV and running data-quality checks...");
+
+        try {
+            // Do not set Content-Type manually. The browser adds the multipart boundary.
+            const report = await fetchJson("/upload-scan", {
+                method: "POST",
+                body: formData
+            });
+
+            renderCsvUploadReport(report);
+            setCsvUploadMessage(`Upload and scan completed. Results saved as Run ID ${report.run_id}.`, "success");
+            showToast(`CSV scan complete: ${report.total_records} records, ${report.total_issues} issues. Run #${report.run_id}.`);
+
+            // Refresh saved history so the new upload appears in Run History.
+            loadPipelineHistory();
+        } catch (error) {
+            console.error("CSV upload error:", error);
+            setCsvUploadMessage(`Upload failed: ${error.message}`, "error");
+            showToast(`CSV upload failed: ${error.message}`);
+        } finally {
+            uploadButton.disabled = !selectedCsvFile;
+            uploadButton.textContent = "Upload & scan";
+        }
+    }
+
+    function resetCsvUpload() {
+        selectedCsvFile = null;
+        document.getElementById("csvFileInput").value = "";
+        document.getElementById("csvUploadResultsPanel").style.display = "none";
+        document.getElementById("uploadCsvButton").disabled = true;
+        document.getElementById("uploadCsvButton").textContent = "Upload & scan";
+        handleCsvFileSelection(null);
+    }
+
+    const csvFileInput = document.getElementById("csvFileInput");
+    const csvDropZone = document.getElementById("csvDropZone");
+
+    document.getElementById("selectCsvButton").addEventListener("click", () => csvFileInput.click());
+    document.getElementById("uploadCsvButton").addEventListener("click", uploadCsvDataset);
+    document.getElementById("resetCsvUploadButton").addEventListener("click", resetCsvUpload);
+    csvFileInput.addEventListener("change", event => handleCsvFileSelection(event.target.files[0]));
+
+    ["dragenter", "dragover"].forEach(eventName => {
+        csvDropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            csvDropZone.classList.add("is-dragging");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+        csvDropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            csvDropZone.classList.remove("is-dragging");
+        });
+    });
+
+    csvDropZone.addEventListener("drop", event => {
+        const file = event.dataTransfer?.files?.[0];
+        if (!file) return;
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        csvFileInput.files = transfer.files;
+        handleCsvFileSelection(file);
+    });
+
+    const viewLoaders = {
+        monitor: loadPipelineMonitor,
+        quality: loadDataQuality,
+        incidents: loadIncidents,
+        ai: loadAiInvestigations,
+        history: loadPipelineHistory,
+        settings: loadSettings
+    };
+
+    function switchWorkspaceView(viewName) {
+        const validViews = ["overview", "upload", "monitor", "quality", "incidents", "ai", "history", "settings"];
+        if (!validViews.includes(viewName)) return;
+        document.querySelectorAll(".workspace-view").forEach(view => view.classList.remove("active"));
+        const selectedView = document.getElementById(`${viewName}View`);
+        if (selectedView) selectedView.classList.add("active");
+        document.querySelectorAll(".nav-item[data-view]").forEach(item => {
+            const active = item.dataset.view === viewName;
+            item.classList.toggle("active", active);
+            if (active) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+        });
+        if (viewLoaders[viewName]) viewLoaders[viewName]();
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach(item => {
+        item.addEventListener("click", () => switchWorkspaceView(item.dataset.view));
+        item.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                switchWorkspaceView(item.dataset.view);
+            }
+        });
+    });
+
+    document.getElementById("scanButton").addEventListener("click", runQualityScan);
+    document.getElementById("refreshButton").addEventListener("click", runQualityScan);
+    document.getElementById("monitorRefreshButton").addEventListener("click", loadPipelineMonitor);
+    document.getElementById("qualityRefreshButton").addEventListener("click", loadDataQuality);
+    document.getElementById("incidentsRefreshButton").addEventListener("click", loadIncidents);
+    document.getElementById("aiRefreshButton").addEventListener("click", loadAiInvestigations);
+    document.getElementById("historyRefreshButton").addEventListener("click", loadPipelineHistory);
+    document.getElementById("settingsRefreshButton").addEventListener("click", loadSettings);
+
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-investigate-index], [data-incident-index], [data-ai-index]");
+        if (!button) return;
+        const index = Number(button.dataset.investigateIndex ?? button.dataset.incidentIndex ?? button.dataset.aiIndex);
+        showAiExplanation(index);
+    });
+    /* Historical run investigation button */
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest("button[data-run-id]");
+
+    if (!button) return;
+
+    const runId = button.dataset.runId;
+
+    loadHistoricalRunIssues(runId);
+
+});
+
+
+/* Close historical issue details */
+
+document.getElementById("closeRunIssuesButton")
+    .addEventListener("click", () => {
+
+        document.getElementById("runIssuesPanel").style.display = "none";
+
+    });
+</script>
+
+</body>
+</html>

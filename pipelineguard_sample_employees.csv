@@ -1,0 +1,6 @@
+employee_id,employee_name,department,email
+E101,Asha,IT,asha@example.com
+E102,Ravi,HR,ravi@example.com
+E103,,Finance,meera@example.com
+E104,Kiran,IT,kiran@example.com
+E102,Ravi,HR,ravi@example.com
