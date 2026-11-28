@@ -823,7 +823,7 @@
                     <h2>Upload &amp; Scan Dataset</h2>
                     <p>Upload a CSV file, run data-quality checks and save the results in PostgreSQL.</p>
                 </div>
-                <span class="demo-badge">MAXIMUM FILE SIZE: 10 MB</span>
+                <span class="demo-badge">MAXIMUM FILE SIZE: 100 MB</span>
             </header>
 
             <section class="upload-layout">
@@ -837,7 +837,7 @@
                     <div class="upload-dropzone" id="csvDropZone">
                         <div class="upload-icon">⇧</div>
                         <h3>Drop your CSV file here</h3>
-                        <p>Accepted format: .csv. Maximum size: 10 MB.</p>
+                        <p>Accepted format: .csv. Maximum size: 100 MB.</p>
                         <p class="upload-file-name" id="csvSelectedFileName">No file selected</p>
                         <p class="upload-file-meta" id="csvSelectedFileMeta">Choose a dataset to begin.</p>
                         <div class="upload-actions">
@@ -859,7 +859,7 @@
                         <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>Dataset-specific checks</strong>Applies order validation rules when the required order columns are present.</div></div>
                         <div class="upload-guidance-item"><span class="upload-guidance-check">✓</span><div><strong>PostgreSQL storage</strong>Saves the scan run and its detected issues for historical review.</div></div>
                     </div>
-                    <p class="small-note">Only upload CSV files you are permitted to process. The current upload endpoint accepts files up to 10 MB.</p>
+                    <p class="small-note">Only upload CSV files you are permitted to process. The current upload endpoint accepts files up to 100 MB.</p>
                 </article>
             </section>
 
@@ -1537,7 +1537,7 @@ async function loadHistoricalRunIssues(runId) {
     }
 
     // CSV upload and scan workflow
-    const MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024;
+    const MAX_CSV_UPLOAD_BYTES = 100 * 1024 * 1024;
     let selectedCsvFile = null;
 
     function formatFileSize(bytes) {
@@ -1581,7 +1581,7 @@ async function loadHistoricalRunIssues(runId) {
             return;
         }
         if (selectedCsvFile.size > MAX_CSV_UPLOAD_BYTES) {
-            setCsvUploadMessage("The selected file exceeds the 10 MB upload limit.", "error");
+            setCsvUploadMessage("The selected file exceeds the 100 MB upload limit.", "error");
             return;
         }
         if (selectedCsvFile.size === 0) {

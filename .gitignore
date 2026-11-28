@@ -15,3 +15,12 @@ __pycache__/
 .vscode/
 # Uploaded CSV files
 uploads/
+# Python coverage reports
+.coverage
+htmlcov/
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp

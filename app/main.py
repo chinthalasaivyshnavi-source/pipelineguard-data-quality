@@ -1,6 +1,8 @@
 import csv
 import uuid
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -22,7 +24,10 @@ app = FastAPI(
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_FILE = PROJECT_ROOT / "frontend" / "index.html"
 UPLOAD_DIR = PROJECT_ROOT / "uploads"
-MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
+load_dotenv(PROJECT_ROOT / ".env")
+
+MAX_UPLOAD_SIZE_MB = int(os.getenv("MAX_UPLOAD_SIZE_MB", "100"))
+MAX_UPLOAD_SIZE = MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
 
 @app.get("/", include_in_schema=False)
@@ -72,7 +77,7 @@ async def upload_and_scan_csv(file: UploadFile = File(...)):
     if len(content) > MAX_UPLOAD_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File is too large. Maximum upload size is 10 MB.",
+            detail=f"File is too large. Maximum upload size is {MAX_UPLOAD_SIZE_MB} MB.",
         )
 
     if not content or not content.strip():
